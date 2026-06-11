@@ -142,7 +142,10 @@
     const GAME_ID = "sudafrica_vs_mexico";
     const STORAGE_KEY = "sudafrica_vs_mexico_score";
     
+    // 1. Get saved score for UI display and as the baseline for comparison
     let previousNumbers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [0, 0];
+    document.getElementById("score").innerHTML = `<span>${previousNumbers[0]}</span> &nbsp <span>${previousNumbers[1]}</span>`;
+
     let celebrationActive = false;
     let goalTimeout = null;
 
@@ -157,8 +160,7 @@
         setTimeout(() => { mainCard.style.display = 'flex'; }, 2000);
 
         const isMexico = teamName.includes("Mexico");
-        const flagUrl = isMexico ? "https://flagcdn.com/w80/mx.png" : "https://flagcdn.com/w80/za.png";
-
+        
         goalScreen.innerHTML = `
             <video id="goalVideo" autoplay muted playsinline style="width: 100%; height: 100%; object-fit: cover;">
                 <source src="./videos/goal.mp4" type="video/mp4">
@@ -177,7 +179,6 @@
     async function loadData() {
         try {
             const res = await fetch("https://doradobet-server.onrender.com/data?gameId=14879423");
-            // const res = await fetch("http://localhost:9001/data?gameId=14879423");
             if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
             
             const data = await res.json();
@@ -187,17 +188,21 @@
                 const homeScore = parseInt(scoreParts[0].split(" -> ")[1]);
                 const awayScore = parseInt(scoreParts[1].split(" -> ")[1]);
                 const currentNumbers = [homeScore, awayScore];
-                const scoreText = `<span>${homeScore}</span> &nbsp <span>${awayScore}</span>`;
                 
-                document.getElementById("score").innerHTML = scoreText;
+                // Compare server score against the last saved score (localStorage)
+                const savedScore = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [0, 0];
 
-                if (currentNumbers[0] > previousNumbers[0] || currentNumbers[1] > previousNumbers[1]) {
-                    let scoringTeam = currentNumbers[0] > previousNumbers[0] ? "Mexico" : "Sudafrica";
+                if (currentNumbers[0] > savedScore[0] || currentNumbers[1] > savedScore[1]) {
+                    const scoreText = `<span>${homeScore}</span> &nbsp <span>${awayScore}</span>`;
+                    document.getElementById("score").innerHTML = scoreText;
+                    
+                    let scoringTeam = currentNumbers[0] > savedScore[0] ? "Mexico" : "Sudafrica";
                     showGoal(scoringTeam, scoreText);
+                    
+                    // Only update localStorage when a goal has been detected
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentNumbers));
+                    previousNumbers = currentNumbers;
                 }
-
-                previousNumbers = currentNumbers;
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(previousNumbers));
             }
         } catch (error) { console.error("Error loading data:", error); }
     }
