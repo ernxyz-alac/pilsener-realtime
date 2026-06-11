@@ -182,6 +182,11 @@
             if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
             
             const data = await res.json();
+            
+            // If the score is empty, it means the game might have ended or data is unavailable.
+            // In this case, we don't update the UI or localStorage, keeping the last known values.
+            if (!data.score || data.score.trim() === "") return;
+
             const scoreParts = data.score.split(", ");
             
             if (scoreParts.length === 2) {
