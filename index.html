@@ -143,7 +143,7 @@
     const STORAGE_KEY = "sudafrica_vs_mexico_score";
     
     // 1. Get saved score for UI display and as the baseline for comparison
-    let previousNumbers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [0, 0];
+    let previousNumbers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [2, 0];
     document.getElementById("score").innerHTML = `<span>${previousNumbers[0]}</span> &nbsp <span>${previousNumbers[1]}</span>`;
 
     let celebrationActive = false;
